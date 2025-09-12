@@ -305,6 +305,8 @@ async def get_processing_status(video_id: str):
             message=video_thread.get("error_message"),
             progress=video_thread.get("progress", 0)
         )
+    except HTTPException:
+        raise  # Re-raise HTTPExceptions (like 404) without converting to 500
     except Exception as e:
         logger.error(f"Error getting status {video_id}: {str(e)}")
         raise HTTPException(status_code=500, detail="Error retrieving processing status")
