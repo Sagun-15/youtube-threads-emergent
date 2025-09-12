@@ -288,6 +288,8 @@ async def get_thread(video_id: str):
             raise HTTPException(status_code=404, detail="Video thread not found")
         
         return VideoThread(**video_thread)
+    except HTTPException:
+        raise  # Re-raise HTTPExceptions (like 404) without converting to 500
     except Exception as e:
         logger.error(f"Error getting thread {video_id}: {str(e)}")
         raise HTTPException(status_code=500, detail="Error retrieving video thread")
