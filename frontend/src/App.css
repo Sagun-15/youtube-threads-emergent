@@ -201,7 +201,98 @@ body {
   margin: 1rem 0;
 }
 
-/* Responsive design */
+/* Mobile-first responsive design */
+@media (max-width: 640px) {
+  /* Mobile container optimization */
+  .container {
+    padding: 0.75rem;
+    max-width: 100%;
+  }
+  
+  /* Mobile typography */
+  h1 {
+    font-size: 1.875rem !important;
+    line-height: 1.2 !important;
+  }
+  
+  h2 {
+    font-size: 1.5rem !important;
+  }
+  
+  /* Mobile button optimization */
+  .mobile-btn {
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  
+  /* Mobile input optimization */
+  .mobile-input {
+    min-height: 44px;
+    font-size: 16px; /* Prevents zoom on iOS */
+    padding: 0.75rem;
+  }
+  
+  /* Mobile card optimization */
+  .mobile-card {
+    margin-bottom: 1rem;
+    border-radius: 0.75rem;
+  }
+  
+  /* Mobile thread points */
+  .thread-point {
+    padding-left: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .thread-point::before {
+    left: 0.25rem;
+    width: 3px;
+  }
+  
+  /* Mobile badge optimization */
+  .mobile-badge {
+    min-width: 2rem;
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+  
+  /* Mobile spacing */
+  .mobile-space-y-2 > * + * {
+    margin-top: 0.5rem;
+  }
+  
+  .mobile-space-y-3 > * + * {
+    margin-top: 0.75rem;
+  }
+  
+  .mobile-space-y-4 > * + * {
+    margin-top: 1rem;
+  }
+  
+  /* Mobile grid optimization */
+  .mobile-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+  
+  /* Mobile flex optimization */
+  .mobile-flex-col {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .mobile-flex-row {
+    flex-direction: row;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 1rem;
@@ -213,6 +304,26 @@ body {
   
   .thread-point::before {
     left: 0.5rem;
+  }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+  /* Touch device optimizations */
+  button, .clickable {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Remove hover effects on touch devices */
+  .hover-effect:hover {
+    transform: none;
+  }
+  
+  /* Improve touch targets */
+  .touch-target {
+    padding: 0.75rem;
+    margin: 0.25rem;
   }
 }
 
