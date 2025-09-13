@@ -143,41 +143,41 @@ const YouTubeThreads = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-4xl">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Youtube className="w-8 h-8 text-red-500" />
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <Youtube className="w-6 h-6 sm:w-8 sm:h-8 text-red-500" />
+            <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">
               YouTube Thread Converter
             </h1>
           </div>
-          <p className="text-slate-600 text-lg">
+          <p className="text-slate-600 text-base sm:text-lg px-4">
             Convert YouTube videos into Twitter-like thread summaries
           </p>
         </div>
 
         {/* URL Input */}
-        <Card className="mb-8 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ExternalLink className="w-5 h-5" />
+        <Card className="mb-6 sm:mb-8 shadow-lg border-0 bg-white/80 backdrop-blur-sm mobile-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
               Enter YouTube URL
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-2">
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row gap-2">
               <Input
                 placeholder="https://youtube.com/watch?v=... or https://youtu.be/..."
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                className="flex-1 border-slate-200 focus:border-red-300 focus:ring-red-100"
+                className="flex-1 border-slate-200 focus:border-red-300 focus:ring-red-100 mobile-input"
                 disabled={isProcessing}
               />
               <Button 
                 onClick={processVideo}
                 disabled={isProcessing || !url.trim()}
-                className="bg-red-600 hover:bg-red-700 text-white px-6"
+                className="bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 mobile-btn w-full sm:w-auto"
               >
                 {isProcessing ? (
                   <>
@@ -192,8 +192,8 @@ const YouTubeThreads = () => {
 
             {/* Test URLs */}
             <div className="space-y-2">
-              <p className="text-sm text-slate-500">Quick test with these URLs:</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-xs sm:text-sm text-slate-500">Quick test with these URLs:</p>
+              <div className="flex flex-col sm:flex-row gap-2 mobile-flex-row">
                 {testUrls.map((testUrl, index) => (
                   <Button
                     key={index}
@@ -201,7 +201,7 @@ const YouTubeThreads = () => {
                     size="sm"
                     onClick={() => setUrl(testUrl)}
                     disabled={isProcessing}
-                    className="text-xs hover:bg-red-50 hover:border-red-200"
+                    className="text-xs hover:bg-red-50 hover:border-red-200 mobile-btn flex-1 sm:flex-none"
                   >
                     Test URL {index + 1}
                   </Button>
@@ -212,7 +212,7 @@ const YouTubeThreads = () => {
             {/* Progress Bar */}
             {isProcessing && (
               <div className="space-y-2">
-                <div className="flex justify-between text-sm text-slate-600">
+                <div className="flex justify-between text-xs sm:text-sm text-slate-600">
                   <span>Processing video...</span>
                   <span>{progress}%</span>
                 </div>
@@ -224,12 +224,12 @@ const YouTubeThreads = () => {
             {error && (
               <Alert className="border-red-200 bg-red-50">
                 <XCircle className="h-4 w-4 text-red-500" />
-                <AlertDescription className="text-red-700">
+                <AlertDescription className="text-red-700 text-sm">
                   {error}
                   {error.includes("Invalid YouTube URL") && (
-                    <div className="mt-2 text-sm">
+                    <div className="mt-2 text-xs sm:text-sm">
                       <p>Supported formats:</p>
-                      <ul className="list-disc list-inside ml-2">
+                      <ul className="list-disc list-inside ml-2 space-y-1">
                         <li>https://youtube.com/watch?v=VIDEO_ID</li>
                         <li>https://youtu.be/VIDEO_ID</li>
                         <li>https://m.youtube.com/watch?v=VIDEO_ID</li>
@@ -244,21 +244,21 @@ const YouTubeThreads = () => {
 
         {/* Current Processing Result */}
         {currentVideo && currentVideo.status === "completed" && (
-          <Card className="mb-8 shadow-lg border-0 bg-white/90 backdrop-blur-sm">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div>
-                  <CardTitle className="text-xl text-slate-800 mb-2">
+          <Card className="mb-6 sm:mb-8 shadow-lg border-0 bg-white/90 backdrop-blur-sm mobile-card">
+            <CardHeader className="pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="flex-1">
+                  <CardTitle className="text-lg sm:text-xl text-slate-800 mb-2 leading-tight">
                     {currentVideo.title}
                   </CardTitle>
-                  <div className="flex items-center gap-4 text-sm text-slate-600">
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-slate-600">
+                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 w-fit">
                       <CheckCircle className="w-3 h-3 mr-1" />
                       Completed
                     </Badge>
                     {currentVideo.duration && (
                       <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
+                        <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                         {currentVideo.duration}
                       </span>
                     )}
@@ -267,22 +267,22 @@ const YouTubeThreads = () => {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <h3 className="font-semibold text-slate-800 border-b pb-2">
+              <div className="space-y-3 sm:space-y-4">
+                <h3 className="font-semibold text-slate-800 border-b pb-2 text-sm sm:text-base">
                   🧵 Thread Summary ({currentVideo.thread_points?.length || 0} points)
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-3 mobile-space-y-3">
                   {currentVideo.thread_points?.map((point, index) => (
                     <div 
                       key={point.id} 
-                      className="bg-slate-50 rounded-lg p-4 border-l-4 border-red-400 hover:bg-slate-100 transition-colors"
+                      className="bg-slate-50 rounded-lg p-3 sm:p-4 border-l-4 border-red-400 hover:bg-slate-100 transition-colors"
                     >
-                      <div className="flex items-start gap-3">
-                        <Badge className="bg-red-600 text-white shrink-0 min-w-[2rem] justify-center">
+                      <div className="flex items-start gap-2 sm:gap-3">
+                        <Badge className="bg-red-600 text-white shrink-0 mobile-badge text-xs sm:text-sm">
                           {point.order}
                         </Badge>
-                        <div className="flex-1">
-                          <p className="text-slate-800 leading-relaxed">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-slate-800 leading-relaxed text-sm sm:text-base">
                             {point.content}
                           </p>
                           {point.timestamp && (
@@ -302,16 +302,16 @@ const YouTubeThreads = () => {
 
         {/* Previous Threads */}
         {threads.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-slate-800 border-b pb-2">
+          <div className="space-y-3 sm:space-y-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 border-b pb-2">
               Recent Threads
             </h2>
-            <div className="grid gap-4">
+            <div className="grid gap-3 sm:gap-4 mobile-grid">
               {threads.slice(0, 5).map((thread) => (
-                <Card key={thread.id} className="shadow-md border-0 bg-white/70 backdrop-blur-sm hover:bg-white/90 transition-all">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <CardTitle className="text-lg text-slate-800 line-clamp-2">
+                <Card key={thread.id} className="shadow-md border-0 bg-white/70 backdrop-blur-sm hover:bg-white/90 transition-all mobile-card">
+                  <CardHeader className="pb-2 sm:pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <CardTitle className="text-base sm:text-lg text-slate-800 line-clamp-2 leading-tight">
                         {thread.title}
                       </CardTitle>
                       <div className="flex items-center gap-2 shrink-0">
@@ -323,9 +323,9 @@ const YouTubeThreads = () => {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <div className="flex items-center justify-between text-sm text-slate-600">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0 text-xs sm:text-sm text-slate-600">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
+                        <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                         {thread.duration || "Unknown duration"}
                       </span>
                       <span>
