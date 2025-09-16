@@ -75,6 +75,34 @@ class ProcessingStatus(BaseModel):
     message: Optional[str] = None
     progress: Optional[int] = None
 
+# Contact Form Models
+class ContactFormData(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    requirements: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    status: str = "new"
+    
+    @validator('email')
+    def validate_email_format(cls, v):
+        email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(email_pattern, v):
+            raise ValueError('Invalid email format')
+        return v.lower().strip()
+    
+    @validator('requirements')
+    def validate_requirements(cls, v):
+        v = v.strip()
+        if len(v) < 10:
+            raise ValueError('Requirements must be at least 10 characters long')
+        if len(v) > 2000:
+            raise ValueError('Requirements must be less than 2000 characters')
+        return v
+
+class ContactFormRequest(BaseModel):
+    email: str
+    requirements: str
+
 # YouTube URL validation helper
 def is_valid_youtube_url(url: str) -> bool:
     youtube_patterns = [
