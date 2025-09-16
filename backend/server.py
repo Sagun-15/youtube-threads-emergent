@@ -396,6 +396,50 @@ async def get_all_threads():
         logger.error(f"Error getting all threads: {str(e)}")
         raise HTTPException(status_code=500, detail="Error retrieving threads")
 
+# Contact Form Endpoints
+@api_router.post("/contact", response_model=dict)
+async def submit_contact_form(request: ContactFormRequest):
+    try:
+        # Create contact form data with validation
+        contact_data = ContactFormData(
+            email=request.email,
+            requirements=request.requirements
+        )
+        
+        # Store in database (demo - later will save to Google Sheets)
+        await db.contact_submissions.insert_one(contact_data.dict())
+        
+        logger.info(f"Contact form submitted: {contact_data.email}")
+        
+        # Demo: Log the data (in real implementation, this goes to Google Sheets)
+        logger.info(f"DEMO - Contact Form Data:")
+        logger.info(f"  ID: {contact_data.id}")
+        logger.info(f"  Email: {contact_data.email}")
+        logger.info(f"  Requirements: {contact_data.requirements}")
+        logger.info(f"  Timestamp: {contact_data.created_at}")
+        
+        return {
+            "status": "success",
+            "message": "Contact form submitted successfully! We'll get back to you soon.",
+            "id": contact_data.id,
+            "timestamp": contact_data.created_at.isoformat()
+        }
+        
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Error submitting contact form: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error submitting contact form")
+
+@api_router.get("/contact-submissions", response_model=List[ContactFormData])
+async def get_contact_submissions():
+    try:
+        submissions = await db.contact_submissions.find().sort("created_at", -1).to_list(50)
+        return [ContactFormData(**submission) for submission in submissions]
+    except Exception as e:
+        logger.error(f"Error getting contact submissions: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error retrieving contact submissions")
+
 # Include the router in the main app
 app.include_router(api_router)
 
