@@ -39,6 +39,39 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Google Sheets Configuration
+GOOGLE_SCOPES = [
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/drive'
+]
+CREDENTIALS_FILE = ROOT_DIR / 'google_credentials.json'
+SPREADSHEET_ID = os.environ.get('GOOGLE_SPREADSHEET_ID')
+WORKSHEET_NAME = os.environ.get('GOOGLE_WORKSHEET_NAME', 'Sheet1')
+
+# Initialize Google Sheets client
+def get_google_sheets_client():
+    """Initialize Google Sheets client with service account credentials."""
+    try:
+        if not CREDENTIALS_FILE.exists():
+            raise FileNotFoundError(f"Google credentials file not found: {CREDENTIALS_FILE}")
+        
+        credentials = service_account.Credentials.from_service_account_file(
+            CREDENTIALS_FILE, scopes=GOOGLE_SCOPES
+        )
+        client = gspread.authorize(credentials)
+        logger.info("Google Sheets client initialized successfully")
+        return client
+    except Exception as e:
+        logger.error(f"Failed to initialize Google Sheets client: {str(e)}")
+        raise
+
+# Initialize Google Sheets client globally
+try:
+    sheets_client = get_google_sheets_client()
+except Exception as e:
+    logger.warning(f"Google Sheets initialization failed, contact forms will use database only: {str(e)}")
+    sheets_client = None
+
 # Define Models
 class ThreadPoint(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
