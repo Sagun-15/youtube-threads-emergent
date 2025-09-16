@@ -225,9 +225,114 @@ const YouTubeThreads = () => {
               YouTube Thread Converter
             </h1>
           </div>
-          <p className="text-slate-600 text-base sm:text-lg px-4">
+          <p className="text-slate-600 text-base sm:text-lg px-4 mb-4">
             Convert YouTube videos into Twitter-like thread summaries
           </p>
+          
+          {/* Contact CTA */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Dialog open={isContactDialogOpen} onOpenChange={setIsContactDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 px-6 py-2 mobile-btn"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Get Custom Solution
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Mail className="w-5 h-5 text-blue-600" />
+                    Contact Us
+                  </DialogTitle>
+                </DialogHeader>
+                
+                {contactSuccess ? (
+                  <div className="text-center py-6">
+                    <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-green-700 mb-2">
+                      Thank You!
+                    </h3>
+                    <p className="text-slate-600">
+                      We've received your message and will get back to you soon.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Email Address *
+                      </label>
+                      <Input
+                        type="email"
+                        placeholder="your@email.com"
+                        value={contactForm.email}
+                        onChange={(e) => handleContactInputChange("email", e.target.value)}
+                        className="mobile-input"
+                        disabled={isSubmittingContact}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Requirements *
+                      </label>
+                      <Textarea
+                        placeholder="Tell us about your project requirements, use case, or how we can help you..."
+                        value={contactForm.requirements}
+                        onChange={(e) => handleContactInputChange("requirements", e.target.value)}
+                        rows={4}
+                        className="mobile-input resize-none"
+                        disabled={isSubmittingContact}
+                      />
+                      <p className="text-xs text-slate-500 mt-1">
+                        Minimum 10 characters ({contactForm.requirements.length}/2000)
+                      </p>
+                    </div>
+
+                    {contactError && (
+                      <Alert className="border-red-200 bg-red-50">
+                        <XCircle className="h-4 w-4 text-red-500" />
+                        <AlertDescription className="text-red-700 text-sm">
+                          {contactError}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    <div className="flex gap-2 pt-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => setIsContactDialogOpen(false)}
+                        disabled={isSubmittingContact}
+                        className="flex-1"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={submitContactForm}
+                        disabled={isSubmittingContact || !contactForm.email.trim() || !contactForm.requirements.trim()}
+                        className="flex-1 bg-blue-600 hover:bg-blue-700"
+                      >
+                        {isSubmittingContact ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Sending...
+                          </>
+                        ) : (
+                          <>
+                            <MessageSquare className="w-4 h-4 mr-2" />
+                            Send Message
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* URL Input */}
