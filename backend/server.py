@@ -441,23 +441,60 @@ async def submit_contact_form(request: ContactFormRequest):
             requirements=request.requirements
         )
         
-        # Store in database (demo - later will save to Google Sheets)
+        # Store in MongoDB
         await db.contact_submissions.insert_one(contact_data.dict())
         
-        logger.info(f"Contact form submitted: {contact_data.email}")
+        # Store in Google Sheets
+        google_sheets_success = False
+        if sheets_client and SPREADSHEET_ID:
+            try:
+                # Open the spreadsheet
+                spreadsheet = sheets_client.open_by_key(SPREADSHEET_ID)
+                
+                # Get or create worksheet
+                try:
+                    worksheet = spreadsheet.worksheet(WORKSHEET_NAME)
+                except gspread.WorksheetNotFound:
+                    # Create worksheet with headers
+                    worksheet = spreadsheet.add_worksheet(title=WORKSHEET_NAME, rows=1000, cols=6)
+                    headers = ['Timestamp', 'Submission_ID', 'Email', 'Requirements', 'Status', 'Notes']
+                    worksheet.append_row(headers)
+                    logger.info(f"Created new worksheet '{WORKSHEET_NAME}' with headers")
+                
+                # Prepare data for Google Sheets
+                sheet_data = [
+                    contact_data.created_at.strftime('%Y-%m-%d %H:%M:%S UTC'),
+                    contact_data.id,
+                    contact_data.email,
+                    contact_data.requirements,
+                    'New',
+                    'Submitted via YouTube Threads Converter'
+                ]
+                
+                # Append data to worksheet
+                worksheet.append_row(sheet_data)
+                google_sheets_success = True
+                logger.info(f"Successfully saved contact form to Google Sheets: {contact_data.email}")
+                
+            except gspread.exceptions.SpreadsheetNotFound:
+                logger.error(f"Google Spreadsheet not found: {SPREADSHEET_ID}")
+            except gspread.exceptions.APIError as e:
+                logger.error(f"Google Sheets API error: {str(e)}")
+            except Exception as e:
+                logger.error(f"Error saving to Google Sheets: {str(e)}")
         
-        # Demo: Log the data (in real implementation, this goes to Google Sheets)
-        logger.info(f"DEMO - Contact Form Data:")
-        logger.info(f"  ID: {contact_data.id}")
-        logger.info(f"  Email: {contact_data.email}")
-        logger.info(f"  Requirements: {contact_data.requirements}")
-        logger.info(f"  Timestamp: {contact_data.created_at}")
+        logger.info(f"Contact form submitted: {contact_data.email} (Google Sheets: {'✓' if google_sheets_success else '✗'})")
+        
+        response_message = "Contact form submitted successfully! We'll get back to you soon."
+        if not google_sheets_success:
+            response_message += " (Saved to database - Google Sheets integration pending)"
         
         return {
             "status": "success",
-            "message": "Contact form submitted successfully! We'll get back to you soon.",
+            "message": response_message,
             "id": contact_data.id,
-            "timestamp": contact_data.created_at.isoformat()
+            "timestamp": contact_data.created_at.isoformat(),
+            "google_sheets_saved": google_sheets_success
         }
         
     except ValueError as e:
