@@ -14,6 +14,8 @@ import re
 import yt_dlp
 import tempfile
 import asyncio
+import gspread
+from google.oauth2 import service_account
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 ROOT_DIR = Path(__file__).parent
