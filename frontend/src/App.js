@@ -135,6 +135,67 @@ const YouTubeThreads = () => {
     loadAllThreads();
   }, []);
 
+  // Contact form functions
+  const handleContactInputChange = (field, value) => {
+    setContactForm(prev => ({
+      ...prev,
+      [field]: value
+    }));
+    setContactError("");
+  };
+
+  const validateEmail = (email) => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+  };
+
+  const submitContactForm = async () => {
+    if (!contactForm.email.trim()) {
+      setContactError("Email is required");
+      return;
+    }
+
+    if (!validateEmail(contactForm.email)) {
+      setContactError("Please enter a valid email address");
+      return;
+    }
+
+    if (!contactForm.requirements.trim()) {
+      setContactError("Requirements field is required");
+      return;
+    }
+
+    if (contactForm.requirements.trim().length < 10) {
+      setContactError("Requirements must be at least 10 characters long");
+      return;
+    }
+
+    setIsSubmittingContact(true);
+    setContactError("");
+
+    try {
+      const response = await axios.post(`${API}/contact`, {
+        email: contactForm.email.trim(),
+        requirements: contactForm.requirements.trim()
+      });
+
+      setContactSuccess(true);
+      setContactForm({ email: "", requirements: "" });
+      
+      // Auto close dialog after success
+      setTimeout(() => {
+        setIsContactDialogOpen(false);
+        setContactSuccess(false);
+      }, 2000);
+
+    } catch (err) {
+      console.error("Contact form error:", err);
+      setContactError(err.response?.data?.detail || "Failed to submit contact form. Please try again.");
+    } finally {
+      setIsSubmittingContact(false);
+    }
+  };
+
   const formatTimestamp = (timestamp) => {
     if (!timestamp) return "";
     return `⏱️ ${timestamp}`;
