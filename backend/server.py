@@ -563,6 +563,97 @@ async def check_google_sheets_status():
         logger.error(f"Error checking Google Sheets status: {str(e)}")
         return {"error": str(e)}
 
+@api_router.get("/admin/dashboard", response_class=HTMLResponse)
+async def admin_dashboard():
+    """Simple admin dashboard to view contact submissions."""
+    try:
+        submissions = await db.contact_submissions.find().sort("created_at", -1).to_list(100)
+        
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Contact Submissions Dashboard</title>
+            <style>
+                body {{ font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }}
+                .header {{ background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }}
+                .stats {{ display: flex; gap: 20px; margin-bottom: 20px; }}
+                .stat-card {{ background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }}
+                .stat-number {{ font-size: 24px; font-weight: bold; color: #e11d48; }}
+                .stat-label {{ color: #64748b; font-size: 14px; }}
+                .submissions {{ background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }}
+                .submission {{ border-bottom: 1px solid #e2e8f0; padding: 20px; }}
+                .submission:last-child {{ border-bottom: none; }}
+                .submission-header {{ display: flex; justify-content: between; align-items: center; margin-bottom: 10px; }}
+                .email {{ font-weight: bold; color: #1e40af; }}
+                .timestamp {{ color: #64748b; font-size: 14px; }}
+                .requirements {{ color: #374151; line-height: 1.5; margin: 10px 0; }}
+                .status {{ display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; background: #dcfce7; color: #166534; }}
+                .id {{ font-family: monospace; font-size: 12px; color: #64748b; }}
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>📊 Contact Submissions Dashboard</h1>
+                <p>YouTube to Twitter Threads Converter - Contact Form Analytics</p>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">{len(submissions)}</div>
+                    <div class="stat-label">Total Submissions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{len([s for s in submissions if s['status'] == 'new'])}</div>
+                    <div class="stat-label">New Submissions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{len(set(s['email'] for s in submissions))}</div>
+                    <div class="stat-label">Unique Users</div>
+                </div>
+            </div>
+            
+            <div class="submissions">
+                <h2 style="padding: 20px; margin: 0; border-bottom: 1px solid #e2e8f0;">📝 Recent Submissions</h2>
+        """
+        
+        for submission in submissions:
+            created_at = submission['created_at'].strftime('%Y-%m-%d %H:%M:%S UTC')
+            requirements_preview = submission['requirements'][:200] + "..." if len(submission['requirements']) > 200 else submission['requirements']
+            
+            html_content += f"""
+                <div class="submission">
+                    <div class="submission-header">
+                        <div>
+                            <div class="email">{submission['email']}</div>
+                            <div class="id">ID: {submission['id']}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="timestamp">{created_at}</div>
+                            <div class="status">{submission['status']}</div>
+                        </div>
+                    </div>
+                    <div class="requirements">{requirements_preview}</div>
+                </div>
+            """
+        
+        html_content += """
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center; color: #64748b; font-size: 14px;">
+                <p>📊 This dashboard shows contact form submissions stored in MongoDB</p>
+                <p>🔄 Data is also automatically saved to Google Sheets</p>
+            </div>
+        </body>
+        </html>
+        """
+        
+        return html_content
+        
+    except Exception as e:
+        logger.error(f"Error generating admin dashboard: {str(e)}")
+        return f"<html><body><h1>Error</h1><p>{str(e)}</p></body></html>"
+
 # Include the router in the main app
 app.include_router(api_router)
 
