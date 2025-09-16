@@ -512,6 +512,57 @@ async def get_contact_submissions():
         logger.error(f"Error getting contact submissions: {str(e)}")
         raise HTTPException(status_code=500, detail="Error retrieving contact submissions")
 
+@api_router.get("/google-sheets-status")
+async def check_google_sheets_status():
+    """Diagnostic endpoint to check Google Sheets integration status."""
+    try:
+        status = {
+            "credentials_file_exists": CREDENTIALS_FILE.exists(),
+            "spreadsheet_id_configured": bool(SPREADSHEET_ID),
+            "worksheet_name": WORKSHEET_NAME,
+            "client_initialized": sheets_client is not None,
+            "spreadsheet_accessible": False,
+            "worksheet_accessible": False,
+            "service_account_email": None
+        }
+        
+        if sheets_client and SPREADSHEET_ID:
+            try:
+                # Test spreadsheet access
+                spreadsheet = sheets_client.open_by_key(SPREADSHEET_ID)
+                status["spreadsheet_accessible"] = True
+                status["spreadsheet_title"] = spreadsheet.title
+                
+                # Test worksheet access
+                try:
+                    worksheet = spreadsheet.worksheet(WORKSHEET_NAME)
+                    status["worksheet_accessible"] = True
+                    status["worksheet_rows"] = worksheet.row_count
+                    status["worksheet_cols"] = worksheet.col_count
+                except gspread.WorksheetNotFound:
+                    status["worksheet_error"] = f"Worksheet '{WORKSHEET_NAME}' not found"
+                
+            except gspread.exceptions.SpreadsheetNotFound:
+                status["spreadsheet_error"] = "Spreadsheet not found or not accessible"
+            except gspread.exceptions.APIError as e:
+                status["api_error"] = str(e)
+        
+        # Get service account email from credentials
+        if CREDENTIALS_FILE.exists():
+            try:
+                import json
+                with open(CREDENTIALS_FILE, 'r') as f:
+                    creds_data = json.load(f)
+                    status["service_account_email"] = creds_data.get("client_email")
+            except:
+                pass
+        
+        return status
+        
+    except Exception as e:
+        logger.error(f"Error checking Google Sheets status: {str(e)}")
+        return {"error": str(e)}
+
 # Include the router in the main app
 app.include_router(api_router)
 
