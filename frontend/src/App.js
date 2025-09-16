@@ -22,6 +22,16 @@ const YouTubeThreads = () => {
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
 
+  // Contact form state
+  const [contactForm, setContactForm] = useState({
+    email: "",
+    requirements: ""
+  });
+  const [isSubmittingContact, setIsSubmittingContact] = useState(false);
+  const [contactSuccess, setContactSuccess] = useState(false);
+  const [contactError, setContactError] = useState("");
+  const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
+
   // Test URLs for quick testing
   const testUrls = [
     "https://youtu.be/KPxTekxQjzc?si=eNGf45Ji4Iy8TaFX",
